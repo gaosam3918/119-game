@@ -502,7 +502,7 @@
             <span id="cpr-combo-text" class="font-mono text-sm font-black text-emerald-300 shrink-0">連續 0 / 50 下</span>
           </div>
           <div class="flex items-center justify-between text-[11px] text-stone-400">
-            <span>提示：中間若有一下太快（&gt;120）或太慢（&lt;100），連續次數會歸零重算。</span>
+            <span>提示：以最近 3 下的平均速率計算；平均超過 120 或低於 100 會歸零重算。</span>
             <button id="btn-cpr-reset" type="button" class="underline hover:text-amber-200 shrink-0 ml-2">重置次數</button>
           </div>
         </div>
@@ -947,6 +947,7 @@
       breathHolding: false,
       cprCombo: 0,
       cprLastTap: 0,
+      cprIntervals: [],
       cprBpm: 0,
       cprMetroOn: true,
       cprMetroId: null,
@@ -1934,6 +1935,7 @@
     function resetCprProgress(reasonMsg) {
       state.cprCombo = 0;
       state.cprLastTap = 0;
+      state.cprIntervals = [];
       if (reasonMsg) state.cprResets += 1;
       $("cpr-combo-badge").textContent = "0 / 50";
       $("cpr-combo-text").textContent = "連續 0 / 50 下";
@@ -1998,7 +2000,10 @@
       if (delta < 120) return;
       state.cprLastTap = now;
 
-      const bpm = Math.round(60000 / delta);
+      state.cprIntervals.push(delta);
+      if (state.cprIntervals.length > 3) state.cprIntervals.shift();
+      const avgDelta = state.cprIntervals.reduce((a, b) => a + b, 0) / state.cprIntervals.length;
+      const bpm = Math.round(60000 / avgDelta);
       state.cprBpm = bpm;
       $("cpr-bpm-val").textContent = bpm;
 
