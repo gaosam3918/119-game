@@ -237,6 +237,22 @@
       pointer-events: none;
       animation: cprRipple 0.45s ease-out forwards;
     }
+
+    /* 加大字體 */
+    body .text-\[10px\]:not([class*="sm:text-"]) { font-size: 14px; }
+    body .text-\[11px\]:not([class*="sm:text-"]) { font-size: 14px; }
+    body .text-xs:not([class*="sm:text-"]) { font-size: 0.95rem; }
+    body .text-sm:not([class*="sm:text-"]) { font-size: 1.08rem; }
+    body .text-base:not([class*="sm:text-"]) { font-size: 1.2rem; }
+    @media (max-width: 639px) {
+      body .text-\[10px\] { font-size: 14px; }
+      body .text-\[11px\] { font-size: 14px; }
+      body .text-xs { font-size: 0.95rem; }
+      body .text-sm { font-size: 1.08rem; }
+      body .text-base { font-size: 1.2rem; }
+    }
+    body.large-text .dialogue-text { font-size: 1.45rem; }
+    body.large-text .choice-btn { font-size: 1.3rem; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -277,6 +293,7 @@
             用輕鬆的互動情境，練習正確撥打 119、報出位置，並跟著電話一起完成急救。
           </p>
 
+          <p style="margin-top:16px;padding:10px 12px;border-radius:12px;background:#fef3c7;color:#1c1917;font-weight:700;font-size:16px;">⚠️ 請用 Chrome 或手機瀏覽器開啟。LINE 內建瀏覽器可能無法使用語音功能。<a id="open-external" href="?openExternalBrowser=1" style="display:none;color:#b91c1c;text-decoration:underline;margin-left:6px;">點此改用外部瀏覽器</a></p>
           <input id="nickname" type="text" maxlength="12" placeholder="請輸入暱稱" aria-label="暱稱" style="display:block;margin-top:20px;width:100%;max-width:260px;padding:12px;border-radius:12px;font-size:18px;color:#1c1917;background:#fff;">
           <div class="mt-6 flex flex-wrap gap-3">
             <button id="btn-start-random" type="button" class="px-8 py-4 rounded-2xl bg-gradient-to-r from-red-700 to-red-600 hover:from-red-600 hover:to-red-500 border border-amber-300/50 text-white font-bold text-lg shadow-lg shadow-red-950/50 transition transform hover:-translate-y-0.5">
@@ -1732,7 +1749,7 @@
           }
         },
         {
-          label: "不要問這麼多啦，趕快來不就對了！",
+          label: "不要問這麼多啦，趕快來就對了！",
           onClick: () => {
             sfxWrong();
             state.calm = clamp(state.calm - 5);
@@ -1892,7 +1909,7 @@
       if (state.scenario === "home" || state.scenario === "trauma") {
         const distMatch = state.homeAddr.district.match(/([^市縣]+[區鄉鎮市])$/);
         const reqDistrict = distMatch ? distMatch[1] : state.homeAddr.district;
-        const hasDistrict = norm.includes(normalizeText(reqDistrict));
+        const hasDistrict = norm.includes(normalizeText(reqDistrict.replace(/[區鄉鎮市]$/, "")));
         const hasStreetKeys = state.homeAddr.keys.every((k) => norm.includes(normalizeText(k)));
         const placeLabel = state.scenario === "trauma" ? "公司門牌" : "家中門牌";
         if (hasStreetKeys && hasDistrict) {
@@ -2134,14 +2151,6 @@
             addNG("發出打呼聲反而可能是呼吸道不順或瀕死喘息的警訊，不能當作清醒或只是睡著。");
             showFeedback("ng", "<strong>小心這個常見誤區！</strong>突然倒地後發出呼嚕或打呼聲，不一定只是睡著喔，請再想一下。");
           }
-        },
-        {
-          label: "他眼睛閉著但手有在抓癢，算清醒",
-          onClick: () => {
-            sfxWrong();
-            addNG("無意識的肢體動作（如抓癢）並不代表清醒，重點是能否正常回應與對話。");
-            showFeedback("ng", "無意識的小動作不能拿來當作清醒的依據喔，再選一次看看。");
-          }
         }
       ]);
     }
@@ -2152,6 +2161,8 @@
       $("stage-img").classList.add("chest-agonal");
       $("dispatcher-card").classList.remove("hidden");
       $("overlay-breathing").classList.remove("hidden");
+      $("btn-hold-breath").style.left = state.scenario === "outdoor" ? "50%" : "45%";
+      $("btn-hold-breath").style.top = state.scenario === "outdoor" ? "62%" : "72%";
       $("speaker-tag").textContent = "119 派遣員";
       $("hint-pill").textContent = "長按畫面胸腹位置 6～7 秒";
 
@@ -2663,7 +2674,6 @@
       { id: "gauze", label: "紗布", img: "dressGauze", ok: true },
       { id: "patient_cloth", label: "患者的衣服", img: "dressPatientCloth", ok: true },
       { id: "towel", label: "乾淨的毛巾", img: "dressTowel", ok: true },
-      { id: "own_cloth", label: "自己的衣服", img: "dressOwnCloth", ok: false, reason: "自己的衣服自己還要穿，不建議拿來當止血敷料，以免增加自身接觸血液或著涼的風險。" },
       { id: "tissue", label: "衛生紙", img: "dressTissue", ok: false, reason: "衛生紙遇血容易破裂碎掉，無法應付大出血。" },
       { id: "pad", label: "衛生棉", img: "dressPad", ok: false, reason: "衛生棉若血量無法停止，無法直接交疊第二片上去持續加壓止血。" },
       { id: "kitchen_paper", label: "廚房紙巾", img: "dressKitchenPaper", ok: false, reason: "廚房紙巾遇血仍會破損沾黏傷口，不適合作為大出血的首選敷料。" },
@@ -3464,5 +3474,6 @@
       });
     });
   </script>
+<script>if (/\bLine\//i.test(navigator.userAgent)) document.getElementById("open-external").style.display = "inline-block";</script>
 </body>
 </html>
