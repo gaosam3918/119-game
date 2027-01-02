@@ -277,6 +277,7 @@
             用輕鬆的互動情境，練習正確撥打 119、報出位置，並跟著電話一起完成急救。
           </p>
 
+          <input id="nickname" type="text" maxlength="12" placeholder="請輸入暱稱" aria-label="暱稱" style="display:block;margin-top:20px;width:100%;max-width:260px;padding:12px;border-radius:12px;font-size:18px;color:#1c1917;background:#fff;">
           <div class="mt-6 flex flex-wrap gap-3">
             <button id="btn-start-random" type="button" class="px-8 py-4 rounded-2xl bg-gradient-to-r from-red-700 to-red-600 hover:from-red-600 hover:to-red-500 border border-amber-300/50 text-white font-bold text-lg shadow-lg shadow-red-950/50 transition transform hover:-translate-y-0.5">
               ▶ 開始挑戰
@@ -780,7 +781,7 @@
   <script>
     // ====== Optional Cloud Stats Webhook (Google Apps Script URL) ======
     // 將你的 Google 試算表 Apps Script 部署網址貼在雙引號內，即可自動記錄每次通關成績
-    const SHEET_WEBHOOK_URL = "";
+    const SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbySH0BAqvCo8tx0XCMJEf80oHr-o7rGgYEGkpz8tM9F6VoYRdiZfqNsON0Ul277zWIxSw/exec";
 
     // ====== Image Assets (inlined to base64 by build step) ======
     const ASSETS = {
@@ -3001,6 +3002,7 @@
             headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify({
               timestamp: new Date().toISOString(),
+              name: document.getElementById("nickname").value.trim() || "匿名",
               scenario: state.scenario === "trauma" ? "創傷出血" : (state.scenario === "home" ? "家中" : "戶外"),
               totalScore,
               grade,
